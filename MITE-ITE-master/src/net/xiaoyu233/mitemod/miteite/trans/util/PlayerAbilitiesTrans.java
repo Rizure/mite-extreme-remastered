@@ -3,6 +3,7 @@ package net.xiaoyu233.mitemod.miteite.trans.util;
 import net.minecraft.*;
 import net.xiaoyu233.mitemod.miteite.item.ArmorModifierTypes;
 import net.xiaoyu233.mitemod.miteite.item.GemModifierTypes;
+import net.xiaoyu233.mitemod.miteite.item.ItemGuiltyCore;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
@@ -44,6 +45,12 @@ public class PlayerAbilitiesTrans {
       }
 
       modifier_factor += this.player.getGemSumNumeric(GemModifierTypes.polish) * (1.0F - this.player.getHealthFraction());
+      modifier_factor *= ItemGuiltyCore.modifyMovementSpeed(this.player, 1.0F);
       callbackInfoReturnable.setReturnValue(modifier_factor * callbackInfoReturnable.getReturnValue());
+   }
+
+   @Inject(method = "getFlySpeed()F", at = @At(value = "RETURN"), cancellable = true)
+   private void modifierBoostFly(CallbackInfoReturnable<Float> callbackInfoReturnable) {
+      callbackInfoReturnable.setReturnValue(ItemGuiltyCore.modifyMovementSpeed(this.player, callbackInfoReturnable.getReturnValue()));
    }
 }

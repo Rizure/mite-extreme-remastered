@@ -3,6 +3,9 @@ package net.xiaoyu233.mitemod.miteite.trans.entity;
 import net.minecraft.*;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPlayer.class)
 public abstract class RemotePlayerTrans extends bex {
@@ -44,5 +47,18 @@ public abstract class RemotePlayerTrans extends bex {
 
    public void setProtein(int protein) {
       this.protein = protein;
+   }
+
+   /**
+    * 客户端每 tick 将行走输入同步给服务端。
+    *
+    * 原版只在骑乘时发送 Packet27PlayerInput；king 需要服务端也能读取
+    * moveForward/moveStrafing，因此非骑乘时补发一次。
+    */
+   @Inject(method = "onUpdate", at = @At("RETURN"))
+   private void injectGuiltyPlayerInput(CallbackInfo ci) {
+      if (!this.isRiding() && this.netClientHandler != null) {
+         this.sendPacket(new Packet27PlayerInput(this.moveStrafing, this.moveForward, this.isJumping, this.isSneaking()));
+      }
    }
 }

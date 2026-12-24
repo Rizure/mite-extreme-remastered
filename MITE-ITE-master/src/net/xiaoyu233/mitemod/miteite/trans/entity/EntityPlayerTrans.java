@@ -24,10 +24,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.Map.Entry;
+
+import static net.xiaoyu233.mitemod.miteite.item.ItemGuiltyCore.getActiveGuiltyCores;
 
 @Mixin(EntityPlayer.class)
 public abstract class EntityPlayerTrans extends EntityLiving implements ICommandListener {
@@ -75,6 +78,8 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
    @Shadow
    public PlayerInventory inventory = new PlayerInventory((EntityPlayer) ReflectHelper.dyCast(this));
    @Shadow
+   protected ItemStack itemInUse;
+   @Shadow
    public HashMap stats;
    @Shadow
    public boolean suppress_next_arm_swing;
@@ -94,6 +99,8 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
    public boolean isFirstLogin = true;
    private boolean isOp;
    private boolean preventInWallDamage = false;
+
+   private float lastGuiltyHealth = -1.0F;
 
    private int surroundHurtCollDown = 20;
 
@@ -536,9 +543,11 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
 
          this.tryDisarmTarget(target);
 
+         ItemGuiltyCore.onAttackStart(ReflectHelper.dyCast(EntityPlayer.class, this), target);
          EntityDamageResult result = target.attackEntityFrom(new Damage(DamageSource.causeMobDamage(this).setFireAspectP(fire_aspect > 0), damage));
          boolean target_was_harmed = result != null && result.entityWasNegativelyAffected();
          target.onMeleeAttacked(this, result);
+         ItemGuiltyCore.onAttackEnd(ReflectHelper.dyCast(EntityPlayer.class, this), target);
          if (target_was_harmed) {
             if (target instanceof EntityLiving) {
                int stunning = EnchantmentManager.getStunModifier(this, (EntityLiving) target);
@@ -714,6 +723,9 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
             }
          }
       }
+      if (result.entityLostHealth() && this.getHealth() > 0.0F) {
+         ItemGuiltyCore.onPlayerDamaged(ReflectHelper.dyCast(EntityPlayer.class, this));
+      }
    }
 
    @Shadow
@@ -833,7 +845,16 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
       if (wearing_full_suit_vibranium_plate) {
          this.triggerAchievement(Achievements.wearAllVibraniumPlateArmor);
       }
-
+      List<ItemStack> activeCores = getActiveGuiltyCores(ReflectHelper.dyCast(this));
+      if (activeCores.size() == 3){
+         this.triggerAchievement(Achievements.guilt_1);
+      }
+      if (activeCores.size() == 5){
+         this.triggerAchievement(Achievements.guilt_2);
+      }
+      if (activeCores.size() == 7){
+         this.triggerAchievement(Achievements.guilt_3);
+      }
    }
 
    @Shadow
@@ -1105,6 +1126,18 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
       player.setPositionAndUpdate(runegate_destination_coords[0], runegate_destination_coords[1], runegate_destination_coords[2]);
    }
 
+   @Inject(method = "getCurrentPlayerStrVsBlock", at = @At("RETURN"), cancellable = true)
+   private void injectGuiltyMiningSpeed(int x, int y, int z, boolean apply_held_item, CallbackInfoReturnable<Float> cir) {
+      cir.setReturnValue(ItemGuiltyCore.modifyMiningSpeed(ReflectHelper.dyCast(EntityPlayer.class, this), cir.getReturnValue()));
+   }
+
+   @Inject(method = "onItemUseFinish", at = @At("HEAD"))
+   private void injectGuiltyFood(CallbackInfo ci) {
+      if (this.itemInUse != null && this.itemInUse.getItem() instanceof ItemFood) {
+         ItemGuiltyCore.onFoodEaten(ReflectHelper.dyCast(EntityPlayer.class, this), this.itemInUse);
+      }
+   }
+
    @Redirect(method = "getCurrentPlayerStrVsBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/EnchantmentManager;getAquaAffinityModifier(Lnet/minecraft/EntityLiving;)Z"))
    private boolean redirectCheckAquaEnchantment(EntityLiving player) {
       boolean aquaAffinityModifier = EnchantmentManager.getAquaAffinityModifier(this);
@@ -1188,6 +1221,11 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
                    shift = At.Shift.AFTER))
    private void injectTick(CallbackInfo c) {
       this.inventory.decrementAnimations();
+      EntityPlayer guiltyPlayer = ReflectHelper.dyCast(EntityPlayer.class, this);
+      if(this.getTicksExistedWithOffset() % 10 == 0){
+         ItemGuiltyCore.onPlayerTick(guiltyPlayer, this.lastGuiltyHealth);
+      }
+      this.lastGuiltyHealth = this.getHealth();
       // 客户端
       if (this.storeTorchTick <= 0) {
          ItemStack currentItemStack = this.inventory.getDynamicCore();
@@ -1294,8 +1332,8 @@ public abstract class EntityPlayerTrans extends EntityLiving implements ICommand
                this.triggerAchievement(Achievements.Achievement_zhujidan);
             default:
          }
-         if (this.getEnhanceLevel() >= 16) {
-            this.addPotionEffect(new MobEffect(MobEffectList.field_76443_y.id, 180 * 20, 4));
+         if (this.getEnhanceLevel() >= 16 && this.getFoodStats().getNutrition() < this.getFoodStats().getNutritionLimit() - 2) {
+            this.addPotionEffect(new MobEffect(MobEffectList.field_76443_y.id, 1, 0));
          }
          if (this.getEnhanceLevel() >= 13) {
             if(ReflectHelper.dyCast(this) instanceof ServerPlayer){

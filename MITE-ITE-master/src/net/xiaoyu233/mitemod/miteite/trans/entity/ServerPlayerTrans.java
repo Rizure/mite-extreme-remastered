@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -26,6 +27,25 @@ public abstract class ServerPlayerTrans extends EntityPlayer implements ICraftin
    @Shadow
    @Final
    public List destroyedItemsNetCache;
+
+   /**
+    * 原版只在骑乘时保存 Packet27 的移动输入。去掉该限制后，
+    * 服务端可以在所有状态下读取准确的 moveForward/moveStrafing。
+    */
+   @Inject(method = "setEntityActionState", at = @At("HEAD"), cancellable = true)
+   private void injectGuiltySetEntityActionState(float strafe, float forward, boolean jumping, boolean sneaking, CallbackInfo ci) {
+      if (strafe >= -1.0F && strafe <= 1.0F) {
+         this.moveStrafing = strafe;
+      }
+      if (forward >= -1.0F && forward <= 1.0F) {
+         this.moveForward = forward;
+      }
+      if (this.isRiding()) {
+         this.isJumping = jumping;
+         this.setSneaking(sneaking);
+      }
+      ci.cancel();
+   }
    @Shadow
    @Final
    public List loadedChunks;

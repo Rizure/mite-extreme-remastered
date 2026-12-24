@@ -4,6 +4,7 @@ import net.minecraft.*;
 import net.xiaoyu233.mitemod.miteite.entity.EntityMirrorSkeleton;
 import net.xiaoyu233.mitemod.miteite.item.ArmorModifierTypes;
 import net.xiaoyu233.mitemod.miteite.item.GemModifierTypes;
+import net.xiaoyu233.mitemod.miteite.item.ItemGuiltyCore;
 import net.xiaoyu233.mitemod.miteite.item.ToolModifierTypes;
 import net.xiaoyu233.mitemod.miteite.util.Configs;
 import net.xiaoyu233.mitemod.miteite.util.GemUtil;
@@ -118,7 +119,10 @@ public abstract class DamageTrans {
             }
          }
 
-         return Math.max(this.amount - effective_protection, 1.0F);
+         float finalDamage = Math.max(this.amount - effective_protection, 1.0F);
+         finalDamage = ItemGuiltyCore.modifyOutgoingFinalDamage(this.getResponsibleEntity(), finalDamage);
+         finalDamage = ItemGuiltyCore.modifyIncomingFinalDamage(target, finalDamage);
+         return finalDamage;
       }
    }
 

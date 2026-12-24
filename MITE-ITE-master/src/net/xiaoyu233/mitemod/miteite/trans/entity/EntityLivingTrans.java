@@ -2,6 +2,7 @@ package net.xiaoyu233.mitemod.miteite.trans.entity;
 
 import net.minecraft.*;
 import net.xiaoyu233.fml.util.ReflectHelper;
+import net.xiaoyu233.mitemod.miteite.item.ItemGuiltyCore;
 import net.xiaoyu233.mitemod.miteite.item.enchantment.Enchantments;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -17,6 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 public abstract class EntityLivingTrans extends Entity {
    @Shadow
    public abstract ItemStack getLeggings();
+
+   @Shadow
+   protected int recentlyHit;
+
+   @Shadow
+   protected abstract void dropFewItems(boolean par1, DamageSource par2);
 
    @Shadow
    public abstract void e(float par1);
@@ -155,6 +162,23 @@ public abstract class EntityLivingTrans extends Entity {
 
    @Shadow
    protected void tryDamageArmor(DamageSource damage_source, float amount, EntityDamageResult result) {
+   }
+
+   @Inject(method = "onDeath", at = @At(value = "INVOKE", target = "Lnet/minecraft/EntityLiving;dropFewItems(ZLnet/minecraft/DamageSource;)V", shift = At.Shift.AFTER))
+   private void injectGuiltyBanDrop(DamageSource damageSource, CallbackInfo ci) {
+      if (!(ReflectHelper.dyCast(EntityLiving.class, this) instanceof IMonster)) {
+         return;
+      }
+
+      Entity responsible = damageSource.getResponsibleEntity();
+      if (!(responsible instanceof EntityPlayer)) {
+         return;
+      }
+
+      int repeats = ItemGuiltyCore.consumeBanKillDrop((EntityPlayer) responsible);
+      for (int i = 0; i < repeats; i++) {
+         this.dropFewItems(this.recentlyHit > 0, damageSource);
+      }
    }
 
    public void tryDamageArmorP(DamageSource damage_source, float amount, EntityDamageResult result) {

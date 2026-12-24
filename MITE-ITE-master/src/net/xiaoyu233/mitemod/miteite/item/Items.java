@@ -189,6 +189,24 @@ public class Items extends Item {
    public static final ItemConsumables blizzardRod = new ItemConsumables(Constant.getNextItemID(), Material.ice, "blizzard_rod");
    public static final Item enderCompass = new ItemEndCompass(Constant.getNextItemID(),Material.ancient_metal);
 
+   public static final Item itemGuiltyCore_diane = new ItemGuiltyCore(Constant.getNextItemID(), Material.wood, "diane", false);
+   public static final Item itemGuiltyCore_diane_upgraded = new ItemGuiltyCore(Constant.getNextItemID(), Material.iron, "diane", true);
+   public static final Item itemGuiltyCore_ban = new ItemGuiltyCore(Constant.getNextItemID(), Material.iron, "ban", false);
+   public static final Item itemGuiltyCore_ban_upgraded = new ItemGuiltyCore(Constant.getNextItemID(), Material.ancient_metal, "ban", true);
+   public static final Item itemGuiltyCore_escanor = new ItemGuiltyCore(Constant.getNextItemID(), Material.iron, "escanor", false);
+   public static final Item itemGuiltyCore_escanor_upgraded = new ItemGuiltyCore(Constant.getNextItemID(), Material.ancient_metal, "escanor", true);
+   public static final Item itemGuiltyCore_merlin = new ItemGuiltyCore(Constant.getNextItemID(), Material.ancient_metal, "merlin", false);
+   public static final Item itemGuiltyCore_merlin_upgraded = new ItemGuiltyCore(Constant.getNextItemID(), Material.mithril, "merlin", true);
+   public static final Item itemGuiltyCore_king = new ItemGuiltyCore(Constant.getNextItemID(), Material.mithril, "king", false);
+   public static final Item itemGuiltyCore_king_upgraded = new ItemGuiltyCore(Constant.getNextItemID(), Material.adamantium, "king", true);
+   public static final Item itemGuiltyCore_meliodas = new ItemGuiltyCore(Constant.getNextItemID(), Material.ancient_metal, "meliodas", false);
+   public static final Item itemGuiltyCore_meliodas_upgraded = new ItemGuiltyCore(Constant.getNextItemID(), Material.mithril, "meliodas", true);
+   public static final Item itemGuiltyCore_gowther = new ItemGuiltyCore(Constant.getNextItemID(), Material.adamantium, "gowther", false);
+   public static final Item itemGuiltyCore_gowther_upgraded = new ItemGuiltyCore(Constant.getNextItemID(), Material.mithril, "gowther", true);
+
+
+
+
    private static Item register(String resourceLocation, Item item, CreativeModeTab tab) {
       item.setResourceLocation(item.getResourceLocationPrefix() + resourceLocation);
       item.setUnlocalizedName(resourceLocation);
@@ -302,6 +320,22 @@ public class Items extends Item {
       register("gem/enhance_gem/", itemEnhanceGem4).setUnlocalizedName("enhance_gem_phase4").setLowestCraftingDifficultyToProduce(25.0F);
       register("gem/enhance_gem/", itemEnhanceGem5).setUnlocalizedName("enhance_gem_phase5").setLowestCraftingDifficultyToProduce(25.0F);
       register("gem/enhance_gem/", itemEnhanceGem6).setUnlocalizedName("enhance_gem_phase6").setLowestCraftingDifficultyToProduce(25.0F);
+
+      register("guilty_core/diane", itemGuiltyCore_diane).setUnlocalizedName("guilty_core_diane").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/diane_upgraded", itemGuiltyCore_diane_upgraded).setUnlocalizedName("guilty_core_diane_upgraded").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/escanor", itemGuiltyCore_escanor).setUnlocalizedName("guilty_core_escanor").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/escanor_upgraded", itemGuiltyCore_escanor_upgraded).setUnlocalizedName("guilty_core_escanor_upgraded").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/ban", itemGuiltyCore_ban).setUnlocalizedName("guilty_core_ban").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/ban_upgraded", itemGuiltyCore_ban_upgraded).setUnlocalizedName("guilty_core_ban_upgraded").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/gowther", itemGuiltyCore_gowther).setUnlocalizedName("guilty_core_gowther").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/gowther_upgraded", itemGuiltyCore_gowther_upgraded).setUnlocalizedName("guilty_core_gowther_upgraded").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/king", itemGuiltyCore_king).setUnlocalizedName("guilty_core_king").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/king_upgraded", itemGuiltyCore_king_upgraded).setUnlocalizedName("guilty_core_king_upgraded").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/meliodas", itemGuiltyCore_meliodas).setUnlocalizedName("guilty_core_meliodas").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/meliodas_upgraded", itemGuiltyCore_meliodas_upgraded).setUnlocalizedName("guilty_core_meliodas_upgraded").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/merlin", itemGuiltyCore_merlin).setUnlocalizedName("guilty_core_merlin").setLowestCraftingDifficultyToProduce(25.0F);
+      register("guilty_core/merlin_upgraded", itemGuiltyCore_merlin_upgraded).setUnlocalizedName("guilty_core_merlin_upgraded").setLowestCraftingDifficultyToProduce(25.0F);
+
 
       register("drug_zj", chikitan);
       register("drug_bg", buguDan);
@@ -1132,6 +1166,26 @@ public class Items extends Item {
          }
       }
 
+      Item[] guilty = {Items.diane,Items.escanor,Items.ban,Items.gowther,Items.king,Items.meliodas,Items.merlin};
+      Item[] base_ingot = {Item.stick,Item.ingotIron,Items.ingotIron,Item.ingotAncientMetal,Item.ingotMithril,Item.ingotAncientMetal,Item.ingotAncientMetal};
+      Item[] upgrade_ingot = {Item.ingotIron,Item.ingotAncientMetal,Item.ingotAncientMetal,Item.ingotMithril,Item.ingotAdamantium,Item.ingotMithril,Item.ingotMithril};
+      Item[] guilty_core = {Items.itemGuiltyCore_diane,Items.itemGuiltyCore_escanor,Items.itemGuiltyCore_ban,Items.itemGuiltyCore_gowther,Items.itemGuiltyCore_king,Items.itemGuiltyCore_meliodas,Items.itemGuiltyCore_merlin};
+      Item[] guilty_core_upgraded = {Items.itemGuiltyCore_diane_upgraded,Items.itemGuiltyCore_escanor_upgraded,Items.itemGuiltyCore_ban_upgraded,Items.itemGuiltyCore_gowther_upgraded,Items.itemGuiltyCore_king_upgraded,Items.itemGuiltyCore_meliodas_upgraded,Items.itemGuiltyCore_merlin_upgraded};
+
+      for(int i = 0; i < guilty.length; i++){
+         register.registerShapedRecipe(new ItemStack(guilty_core[i],1),false,
+                 "III",
+                 "ICI",
+                 "III",
+                 'I',base_ingot[i],
+                 'C',guilty[i]);
+         register.registerShapedRecipe(new ItemStack(guilty_core_upgraded[i],1),false,
+                 "III",
+                 "ICI",
+                 "III",
+                 'I',upgrade_ingot[i],
+                 'C',guilty_core[i]).extendsNBT();
+      }
       register.registerShapedRecipe(new ItemStack(Item.stick,1), false,
               "I",
               "I",

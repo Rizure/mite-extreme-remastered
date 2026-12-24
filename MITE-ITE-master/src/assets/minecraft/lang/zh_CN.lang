@@ -140,6 +140,12 @@ achievement.coldSpiderLeg=蛛猪
 achievement.coldSpiderLeg.desc=蛛突猛进！？
 achievement.spicyStrip=苦肉计
 achievement.spicyStrip.desc=有人给桃打蒸发，没人给桃下一把
+achievement.guilt_1=恶念陡生
+achievement.guilt_1.desc=翻倍的诱惑
+achievement.guilt_2=技多不压身
+achievement.guilt_2.desc=这次又是什么翻倍了？
+achievement.guilt_3=进退趋同
+achievement.guilt_3.desc=你知道吗？七罪可以互相叠层。
 
 commands.version.playing=你现在正在游玩
 commands.day.msg=今天是这个世界的第 %s 天
@@ -247,6 +253,21 @@ item.guard_core_ancient_metal.name=远古金属护盾饰品
 item.guard_core_mithril.name=秘银护盾饰品
 item.guard_core_adamantium.name=艾德曼护盾饰品
 item.guard_core_vibranium.name=振金护盾饰品
+
+item.guilty_core_diane.name=嫉妒恶环
+item.guilty_core_diane_upgraded.name=嫉妒罪环
+item.guilty_core_escanor.name=傲慢恶环
+item.guilty_core_escanor_upgraded.name=傲慢罪环
+item.guilty_core_ban.name=贪婪恶环
+item.guilty_core_ban_upgraded.name=贪婪罪环
+item.guilty_core_gowther.name=色欲恶环
+item.guilty_core_gowther_upgraded.name=色欲罪环
+item.guilty_core_meliodas.name=愤怒恶环
+item.guilty_core_meliodas_upgraded.name=愤怒罪环
+item.guilty_core_merlin.name=暴食恶环
+item.guilty_core_merlin_upgraded.name=暴食罪环
+item.guilty_core_king.name=怠惰恶环
+item.guilty_core_king_upgraded.name=怠惰罪环
 
 item.voucher_core.name=振金核心
 item.voucher_club_core.name=振金棒核心

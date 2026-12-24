@@ -4,6 +4,7 @@ import net.minecraft.*;
 import net.xiaoyu233.mitemod.miteite.block.BlockLeaves1;
 import net.xiaoyu233.mitemod.miteite.block.Blocks;
 import net.xiaoyu233.mitemod.miteite.item.ItemEnhancedPickaxe;
+import net.xiaoyu233.mitemod.miteite.item.ItemGuiltyCore;
 import net.xiaoyu233.mitemod.miteite.item.enchantment.Enchantments;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -109,6 +110,7 @@ public abstract class PlayerInteractManagerTrans {
                         } else {
                            block.dropBlockAsEntityItem(block_break_info);
                         }
+                        ItemGuiltyCore.onBlockHarvested(this.thisPlayerMP, block_break_info);
 
                         if ((block == Block.wood || block == Blocks.wood1 || block == Block.mushroomCapRed || block == Block.mushroomCapBrown) && !this.tree_felling_in_progress) {
                            int felling = EnchantmentManager.getTreeFellingModifier(this.thisPlayerMP) * 4;

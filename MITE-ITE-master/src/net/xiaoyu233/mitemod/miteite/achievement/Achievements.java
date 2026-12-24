@@ -41,6 +41,11 @@ public class Achievements {
    public static Achievement coldSpiderLeg;
    public static Achievement spicyStrip;
 
+   public static Achievement guilt_1;
+   public static Achievement guilt_2;
+   public static Achievement guilt_3;
+
+
    public static void registerAchievements() {
       vibraniumIngot = new Achievement(getNextAchievementID(), "vibraniumIngot", -2, 17, Items.ingotVibranium, AchievementList.adamantiumIngot).registerAchievement();
       wearAllVibraniumPlateArmor = new Achievement(getNextAchievementID(), "vibraniumArmor", 12, 1, Items.cuirassVibranium, AchievementList.wearAllAdamantiumPlateArmor).setSpecial().registerAchievement();
@@ -68,6 +73,9 @@ public class Achievements {
       Achievement_x0 = (new Achievement(getNextAchievementID(), "achievement_x0", -8, -5, Items.chikitan, Achievement_x9)).setSpecial().registerAchievement();
       coldSpiderLeg = (new Achievement(getNextAchievementID(), "coldSpiderLeg", -8, 4, new ItemStack(Items.coldSpiderLeg, 1, 1), Achievements.razTime)).setIndependent().registerAchievement();
       spicyStrip = new Achievement(getNextAchievementID(), "spicyStrip", -8, 2, new ItemStack(Items.spicyStrip, 1), Achievements.razTime).setIndependent().registerAchievement();
+      guilt_1 = new Achievement(getNextAchievementID(), "guilt_1", 0, 6, Items.itemGuiltyCore_diane_upgraded, AchievementList.buildBetterPickaxe).registerAchievement();
+      guilt_2 = new Achievement(getNextAchievementID(), "guilt_2", 1, 6, Items.itemGuiltyCore_gowther, AchievementList.buildBetterPickaxe).registerAchievement();
+      guilt_3 = new Achievement(getNextAchievementID(), "guilt_3", 2, 6, Items.itemGuiltyCore_king_upgraded, AchievementList.buildBetterPickaxe).registerAchievement();
    }
 
    private static int getNextAchievementID() {
