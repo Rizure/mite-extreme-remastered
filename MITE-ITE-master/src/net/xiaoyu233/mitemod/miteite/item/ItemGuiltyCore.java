@@ -447,7 +447,11 @@ public class ItemGuiltyCore extends Item implements IDamageableItem {
       }
 
       if (isFull(diane)) {
-         if (!BitHelper.isBitSet(info.getMetadata(), 1) && !info.block.blockMaterial.isMetal() && !info.block.blockMaterial.isCrystal()) {
+         if (!BitHelper.isBitSet(info.getMetadata(), 1) &&
+                 !info.block.blockMaterial.isMetal() &&
+                 !info.block.blockMaterial.isCrystal() &&
+                 !info.block.isPortable(null,null,0,0,0)
+         ) {
             int repeats = activeCores.size() >= 5 ? 2 : 1;
             for (int i = 0; i < repeats; i++) {
                if (info.wasSilkHarvested()) {
