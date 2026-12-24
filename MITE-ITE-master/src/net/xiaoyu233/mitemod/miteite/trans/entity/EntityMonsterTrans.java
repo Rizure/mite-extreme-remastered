@@ -62,7 +62,7 @@ public abstract class EntityMonsterTrans extends EntityInsentient implements IMo
          if (Configs.wenscConfig.mobDisarmWhenDefence.ConfigValue) {
             this.tryDisarmTarget(damage.getResponsibleEntityP());
          }
-         this.getWorld().playSoundAtEntity(this, "mob.zombie.metal", 0.5F, 1.0F);
+         this.getWorld().playSoundAtEntity(this, "mob.irongolem.hit", 1.0F, 1.0F);
       }
    }
 

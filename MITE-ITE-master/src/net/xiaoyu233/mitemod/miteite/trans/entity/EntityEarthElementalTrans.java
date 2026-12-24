@@ -95,7 +95,7 @@ public abstract class EntityEarthElementalTrans extends EntityAnimalWatcher {
 
    public void onDeathUpdate(){
       super.onDeathUpdate();
-      if(this.deathTime == 20){
+      if(this.deathTime == 20 && this.onServer()){
          int standingBlockID = this.worldObj.getBlockId(this.getBlockPosX(),this.getBlockPosY(),this.getBlockPosZ());
          Block dropBlock = this.getBlock();
          int dropBlockID = dropBlock == Block.stone ? Block.cobblestone.blockID : dropBlock.blockID;
@@ -103,7 +103,7 @@ public abstract class EntityEarthElementalTrans extends EntityAnimalWatcher {
             this.worldObj.setBlock(this.getBlockPosX(),this.getBlockPosY(),this.getBlockPosZ(),dropBlockID);
          } else {
             this.dropItem(this.getBlock().blockID, 1);
-         };
+         }
       }
    }
 

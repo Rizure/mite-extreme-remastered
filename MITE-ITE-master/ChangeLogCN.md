@@ -1,5 +1,10 @@
 # MITE 极难重制版 更新日志
 ---
+## MITE-Extreme-Remastered v1.6-patch32
+### 生物
+* 拖曳骷髅和僵尸粉碎者在锁定玩家时必须要能直接看到玩家才能起作用
+* 默认开启恶魂连发火球
+---
 ## MITE-Extreme-Remastered v1.6-patch31
 ### 生物
 * 修复了盗贼僵尸接受无来源伤害崩溃的问题

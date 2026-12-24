@@ -23,13 +23,11 @@ public class GuiForgingTable extends awy implements ICrafting {
    private final String mode_defusing = LocaleI18n.translateToLocal("gui.forgingTable.modeDefusing");
    private final String mode_applying = LocaleI18n.translateToLocal("gui.forgingTable.modeApplying");
    private final String mode_forging = LocaleI18n.translateToLocal("gui.forgingTable.modeForging");
-   private int mode_index;
    private final EntityPlayer player;
    private static final int MAX_DISPLAY_TIME = 200;
    private final int x;
    private final int y;
    private final int z;
-   private final int guiX, guiY, guiZ;
    private final PlayerInventory inventory;
    private final String timeInfo = LocaleI18n.translateToLocal("gui.forgingTable.time");
    private final ContainerForgingTable forgingTable;
@@ -48,9 +46,6 @@ public class GuiForgingTable extends awy implements ICrafting {
       this.x = x;
       this.y = y;
       this.z = z;
-      this.guiX = x;
-      this.guiY = y;
-      this.guiZ = z;
       this.inventory = player.inventory;
       this.player = player;
    }

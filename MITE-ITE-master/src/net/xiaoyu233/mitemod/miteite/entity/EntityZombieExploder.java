@@ -95,7 +95,9 @@ public class EntityZombieExploder extends EntityZombie {
             }
             if (entityToAttack instanceof EntityPlayer) {
                if (this.lockdown_counter >= 0 && this.lockdown_counter <= 400) {
-                  this.lockdown_counter--;
+                  if(this.canSeeEntity(entityToAttack)){
+                     this.lockdown_counter--;
+                  }
                   double dx = (entityToAttack.posX - this.posX);
                   double dy = (entityToAttack.posY - this.posY);
                   double dz = (entityToAttack.posZ - this.posZ);

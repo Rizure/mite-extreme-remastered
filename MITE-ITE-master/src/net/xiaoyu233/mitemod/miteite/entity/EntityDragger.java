@@ -107,7 +107,9 @@ public class EntityDragger extends EntitySkeleton {
                   }
                }
                if (this.dragStrength > 0 && this.dragStrength <= 1000) {
-                  this.dragStrength--;
+                  if(this.canSeeEntity(entityToAttack)){
+                     this.dragStrength--;
+                  }
                   double dx = (entityToAttack.posX - this.posX);
                   double dy = (entityToAttack.posY - this.posY);
                   double dz = (entityToAttack.posZ - this.posZ);
