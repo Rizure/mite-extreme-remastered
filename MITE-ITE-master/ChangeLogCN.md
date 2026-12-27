@@ -1,5 +1,11 @@
 # MITE 极难重制版 更新日志
 ---
+## MITE-Extreme-Remastered v1.6-patch33
+### 杂项
+* 删除了一部分用于调试的输出，它导致log文件异常占用
+### 生物
+* 修复了攻击熔岩土元素崩溃的问题
+---
 ## MITE-Extreme-Remastered v1.6-patch32
 * AIGC Content
 ### 生物

@@ -2,6 +2,7 @@ package net.xiaoyu233.mitemod.miteite.trans.world;
 
 import net.minecraft.Chunk;
 import net.minecraft.ChunkSection;
+import net.minecraft.NibbleArray;
 import net.xiaoyu233.mitemod.miteite.util.Configs;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -34,26 +35,53 @@ public class ChunkTrans {
 
    @Overwrite
    public final int getBlockIDOptimized(int xz_index, int y) {
-      int local_x = xz_index % 16;
-      int local_z = xz_index / 16;
-      return this.getBlockID(local_x, y, local_z);
+      int section_y = y >> 4;
+      if (section_y < 0 || section_y >= this.storageArrays.length) {
+         return 0;
+      }
+
+      ChunkSection section = this.storageArrays[section_y];
+      if (section == null) {
+         return 0;
+      }
+
+      int index = ((y & 15) << 8) | xz_index;
+      int block_id = section.blockLSBArray[index] & 255;
+
+      NibbleArray msb = section.blockMSBArray;
+      if (msb != null) {
+         int data = msb.data[index >> 1];
+         block_id |= ((index & 1) == 0 ? data & 15 : (data >> 4) & 15) << 8;
+      }
+
+      return block_id;
    }
 
    @Overwrite
-   public final int getBlockID(int par1, int par2, int par3) {
+   public final int getBlockID(int x, int y, int z) {
       if (this.is_empty) {
          return 0;
-      } else {
-         int par2_shifted = par2 >> 4;
-         if (par2_shifted < this.storageArrays.length) {
-            ChunkSection extended_block_storage = this.storageArrays[par2_shifted];
-            if (extended_block_storage != null) {
-               int par2_and_15 = par2 & 15;
-               int var7 = extended_block_storage.getExtBlockID(par1 & 15, par2_and_15, par3 & 15);
-               return var7;
-            }
-         }
+      }
+
+      int section_y = y >> 4;
+      if (section_y < 0 || section_y >= this.storageArrays.length) {
          return 0;
       }
+
+      ChunkSection section = this.storageArrays[section_y];
+      if (section == null) {
+         return 0;
+      }
+
+      int index = ((y & 15) << 8) | ((z & 15) << 4) | (x & 15);
+      int block_id = section.blockLSBArray[index] & 255;
+
+      NibbleArray msb = section.blockMSBArray;
+      if (msb != null) {
+         int data = msb.data[index >> 1];
+         block_id |= ((index & 1) == 0 ? data & 15 : (data >> 4) & 15) << 8;
+      }
+
+      return block_id;
    }
 }

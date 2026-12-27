@@ -1,7 +1,9 @@
 package net.xiaoyu233.mitemod.miteite.trans.world;
 
 import net.minecraft.*;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -17,6 +19,15 @@ public abstract class WorldTrans {
    public static int getDayOfWorld(long unadjusted_tick) {
       return 0;
    }
+
+   @Shadow
+   @Final
+   public boolean isWithinBlockDomain(int x, int z) {
+      return false;
+   }
+
+   @Shadow
+   protected IChunkProvider chunkProvider;
 
    public int getDayOfOverworld() {
       return getDayOfWorld(this.worldInfo.getWorldTotalTime(0));
@@ -35,18 +46,25 @@ public abstract class WorldTrans {
       return 14000;
    }
 
-   @Inject(locals = LocalCapture.CAPTURE_FAILHARD, method = "getBlockId", at = @At(value = "FIELD", target = "Lnet/minecraft/Chunk;storageArrays:[Lnet/minecraft/ChunkSection;", shift = At.Shift.AFTER), cancellable = true)
-   private void injectGetBlockId(int par1, int par2, int par3, CallbackInfoReturnable<Integer> cir, Chunk var4) {
-      ChunkSection extended_block_storage = var4.storageArrays[par2 >> 4];
-      if (extended_block_storage == null) {
-         cir.setReturnValue(0);
-         cir.cancel();
-      } else {
-         int par1_and_15 = par1 & 15;
-         int par2_and_15 = par2 & 15;
-         int par3_and_15 = par3 & 15;
-         cir.setReturnValue(extended_block_storage.getExtBlockID(par1_and_15, par2_and_15, par3_and_15));
-         cir.cancel();
+   @Overwrite
+   public final int getBlockId(int x, int y, int z) {
+      Chunk chunk = null;
+      try {
+         if (!this.isWithinBlockDomain(x, z) || (y & 0xFFFFFF00) != 0) {
+            return 0;
+         }
+
+         chunk = this.chunkProvider.provideChunk(x >> 4, z >> 4);
+         if (chunk == null || chunk.isEmpty()) {
+            return 0;
+         }
+         return chunk.getBlockID(x, y, z);
+      } catch (Throwable var8) {
+         CrashReport var6 = CrashReport.makeCrashReport(var8, "Exception getting block type in world");
+         CrashReportSystemDetails var7 = var6.makeCategory("Requested block coordinates");
+         var7.addCrashSection("Found chunk", chunk == null);
+         var7.addCrashSection("Location", CrashReportSystemDetails.getLocationInfo(x, y, z));
+         throw new ReportedException(var6);
       }
    }
 
