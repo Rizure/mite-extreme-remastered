@@ -278,6 +278,13 @@ public class MITEITEEvents {
             player.addChatMessage("[Server]:设置天气=" + id);
             event.setExecuteSuccess(true);
          }
+
+         if (par2Str.equals("calcspawn")) {
+            WorldServer worldServer = player.getWorldServer();
+            float rate = worldServer.getAnimalSpawner().calcEffectiveHostileMobSpawningRateModifier(worldServer);
+            commandListener.sendChatToPlayer(ChatMessage.createFromText("当前敌怪生成倍率：" + rate).setColor(EnumChatFormat.LIGHT_GRAY));
+            event.setExecuteSuccess(true);
+         }
       }
 //      if (!Configs.wenscConfig.isCloseShop.ConfigValue) {
 //         if (par2Str.startsWith("money")) {

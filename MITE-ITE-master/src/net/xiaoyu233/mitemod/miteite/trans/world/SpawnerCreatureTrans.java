@@ -2,6 +2,7 @@ package net.xiaoyu233.mitemod.miteite.trans.world;
 
 import net.minecraft.*;
 import net.xiaoyu233.mitemod.miteite.util.Configs;
+import net.xiaoyu233.mitemod.miteite.util.IHostileMobSpawningProgress;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
@@ -115,8 +116,10 @@ public class SpawnerCreatureTrans {
          return 0.5F * (1.0F + Configs.wenscConfig.mobSpawningOffset.ConfigValue);
       } else {
          float hostile_mob_spawning_rate_modifier;
-         hostile_mob_spawning_rate_modifier = Math.abs((float) world.getTimeOfDay() - 12000.0F) / 6000.0F + (Configs.wenscConfig.mobSpawningOffset.ConfigValue);
-         hostile_mob_spawning_rate_modifier += Math.min(((float) world.getDayOfOverworld() / 48.0F), 1.0F);
+         hostile_mob_spawning_rate_modifier = Math.abs((float) ((world.getTimeOfDay() + 6000) % 24000) - 12000.0F) / 6000.0F + (Configs.wenscConfig.mobSpawningOffset.ConfigValue);
+         IHostileMobSpawningProgress progress = (IHostileMobSpawningProgress)(Object) world.getWorldInfo();
+         float hostile_mob_spawning_progress = ((float) world.getDayOfOverworld() / 48.0F) + progress.getHostileMobSpawningCraftProgress();
+         hostile_mob_spawning_rate_modifier += Math.min(hostile_mob_spawning_progress, 1.0F);
          if (Configs.wenscConfig.mobSpawningEvent.ConfigValue) {
             if (world.decreased_hostile_mob_spawning_counter > 0) {
                --world.decreased_hostile_mob_spawning_counter;

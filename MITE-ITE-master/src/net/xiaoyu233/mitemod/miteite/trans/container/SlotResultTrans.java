@@ -1,9 +1,11 @@
 package net.xiaoyu233.mitemod.miteite.trans.container;
 
 import net.minecraft.*;
+import net.minecraft.server.MinecraftServer;
 import net.xiaoyu233.mitemod.miteite.achievement.Achievements;
 import net.xiaoyu233.mitemod.miteite.block.Blocks;
 import net.xiaoyu233.mitemod.miteite.item.Items;
+import net.xiaoyu233.mitemod.miteite.util.IHostileMobSpawningProgress;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
@@ -41,6 +43,7 @@ public class SlotResultTrans {
    protected void onCrafting(ItemStack par1ItemStack) {
       par1ItemStack.onCrafting(this.thePlayer.worldObj, this.thePlayer, this.amountCrafted);
       this.amountCrafted = 0;
+      this.grantHostileMobSpawningCraftProgress(par1ItemStack);
       Item item = par1ItemStack.getItem();
       Block block = item instanceof ItemBlock ? ((ItemBlock) item).getBlock() : null;
       if (block instanceof BlockFurnace && ((BlockFurnace) block).isOven()) {
@@ -127,5 +130,33 @@ public class SlotResultTrans {
          this.thePlayer.addStat(AchievementList.buildPickaxe, 1);
       }
 
+   }
+
+   /**
+    * 玩家制作关键道具时，推进世界级的敌对生物生成进度。
+    * 每个里程碑在一个世界中只记录一次。
+    */
+   private void grantHostileMobSpawningCraftProgress(ItemStack itemStack) {
+      if (itemStack == null || !(this.thePlayer.worldObj instanceof WorldServer)) {
+         return;
+      }
+
+      MinecraftServer server = MinecraftServer.F();
+      if (server == null) {
+         return;
+      }
+      WorldServer overworld = server.getOverworld();
+      if (overworld == null) {
+         return;
+      }
+      IHostileMobSpawningProgress progress = (IHostileMobSpawningProgress)(Object) overworld.getWorldInfo();
+      Item item = itemStack.getItem();
+      if (item == Item.hatchetFlint) {
+         progress.grantHostileMobSpawningCraftBonus(IHostileMobSpawningProgress.MILESTONE_FLINT_HATCHET, 0.25F);
+      } else if (item == Item.pickaxeCopper) {
+         progress.grantHostileMobSpawningCraftBonus(IHostileMobSpawningProgress.MILESTONE_COPPER_PICKAXE, 0.25F);
+      } else if (item instanceof ItemBlock && ((ItemBlock) item).getBlock() == Block.anvil) {
+         progress.grantHostileMobSpawningCraftBonus(IHostileMobSpawningProgress.MILESTONE_IRON_ANVIL, 0.5F);
+      }
    }
 }
