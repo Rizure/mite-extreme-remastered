@@ -36,6 +36,9 @@ public class EntityMirrorSkeleton extends EntitySkeleton {
    protected void dropFewItems(boolean recently_hit_by_player, DamageSource damage_source) {
       if (recently_hit_by_player) {
          this.dropItem(Items.voucherMagic);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemEnhanceGemBox);
+         }
          int day = this.getWorld().getDayOfOverworld();
          int diamond_count = Math.min((day + 16) / 32, 3);
          for (int i1 = 0; i1 < diamond_count; i1++) {

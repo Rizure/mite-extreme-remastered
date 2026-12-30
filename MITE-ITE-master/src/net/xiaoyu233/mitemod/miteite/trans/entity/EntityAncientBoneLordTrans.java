@@ -57,6 +57,9 @@ public class EntityAncientBoneLordTrans extends EntityBoneLordTrans {
             }
          }
          this.dropItem(Items.voucherStrike);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemSkillGemBox_L1);
+         }
       }
    }
 

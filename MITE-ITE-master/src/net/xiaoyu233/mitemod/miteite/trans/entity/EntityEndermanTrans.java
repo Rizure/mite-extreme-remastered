@@ -39,6 +39,9 @@ public class EntityEndermanTrans extends EntityMonster {
    protected void dropFewItems(boolean recently_hit_by_player, DamageSource damage_source) {
       if (recently_hit_by_player) {
          this.dropItem(Items.voucherPhase);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemEnhanceGemBox);
+         }
       }
       int item_id = this.getDropItemId();
       if (item_id > 0) {

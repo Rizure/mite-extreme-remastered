@@ -39,6 +39,9 @@ public class EntityStalkerCreeper extends EntityCreeper {
    protected void dropFewItems(boolean recently_hit_by_player, DamageSource damage_source) {
       if (recently_hit_by_player && this.rand.nextBoolean() && this.worldObj.isOverworld()) {
          this.dropItem(Items.voucherDestruction);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemEnhanceGemBox);
+         }
       }
 
       int num_drops = this.rand.nextInt(3);

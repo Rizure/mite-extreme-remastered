@@ -98,6 +98,9 @@ public class EntityOreElemental extends EntityEarthElemental {
    protected void dropFewItems(boolean recently_hit_by_player, DamageSource damage_source) {
       if (recently_hit_by_player) {
          this.dropItem(Items.voucherStrike);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemEnhanceGemBox);
+         }
          int day = this.getWorld().getDayOfOverworld();
          int ore_count = 2 + Math.min((day + 16) / 32, 3);
          for (int i1 = 0; i1 < ore_count; i1++) {

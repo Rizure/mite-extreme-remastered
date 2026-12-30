@@ -190,6 +190,9 @@ public class EntityAnnihilationSkeleton extends EntitySkeleton {
          } else {
             this.dropItem(Items.voucherMagic);
          }
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemEnhanceGemBox);
+         }
          int num_drops = this.rand.nextInt(4 + looting);
          for (int i = 0; i < num_drops; i++) {
             if (this.rand.nextInt(4) == 0) {

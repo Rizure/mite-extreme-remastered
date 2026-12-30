@@ -205,6 +205,9 @@ public class EntityWanderingWitch extends EntityWitch {
    @Override
    protected void dropFewItems(boolean recently_hit_by_player, DamageSource damage_source) {
       this.dropItem(Items.voucherMagic);
+      if(this.rand.nextInt(20) == 0){
+         this.dropItem(Items.itemEnhanceGemBox);
+      }
       int num_drops = this.rand.nextInt(4 + damage_source.getLootingModifier());
       for (int i = 0; i < num_drops; i++) {
          if (this.rand.nextInt(4) == 0) {

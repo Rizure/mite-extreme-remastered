@@ -415,10 +415,6 @@ public class ItemToolTrans extends Item implements IUpgradableItem {
 
    //Client+Server
    public boolean onItemRightClick(EntityPlayer player, float partial_tick, boolean ctrl_is_down) {
-      if (this.getItemInUseAction(player.getHeldItemStack(), player) == EnumItemInUseAction.BLOCK) {
-         player.setHeldItemInUse();
-         return true;
-      }
       if (ctrl_is_down) {
          if (player.getSkillCooldown() == 0) {
             if (player.getHeldItemStack().getItem() instanceof ItemTool) {
@@ -438,8 +434,14 @@ public class ItemToolTrans extends Item implements IUpgradableItem {
                }
             }
          } else {
-            player.sendChatToPlayer(ChatMessage.createFromTranslationKey("[宝石] ").setColor(EnumChatFormat.BLUE).appendComponent(ChatMessage.createFromTranslationKey("特殊能力冷却时间剩余" + (player.getSkillCooldown() / 20) + "秒.").setColor(EnumChatFormat.YELLOW)));
+            if(player.onServer()){
+               player.sendChatToPlayer(ChatMessage.createFromTranslationKey("[宝石] ").setColor(EnumChatFormat.BLUE).appendComponent(ChatMessage.createFromTranslationKey("特殊能力冷却时间剩余" + (player.getSkillCooldown() / 20) + "秒.").setColor(EnumChatFormat.YELLOW)));
+            }
          }
+      }
+      if (this.getItemInUseAction(player.getHeldItemStack(), player) == EnumItemInUseAction.BLOCK) {
+         player.setHeldItemInUse();
+         return true;
       }
       return false;
    }

@@ -25,6 +25,9 @@ public class EntityInfernalCreeperTrans extends EntityCreeper {
    protected void dropFewItems(boolean recently_hit_by_player, DamageSource damage_source) {
       if (recently_hit_by_player) {
          this.dropItem(Items.voucherDestruction);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemSkillGemBox_L1);
+         }
       }
       int num_drops = this.rand.nextInt(4);
       if (num_drops == 0) {

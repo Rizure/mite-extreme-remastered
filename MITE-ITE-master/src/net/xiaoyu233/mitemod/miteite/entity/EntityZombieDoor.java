@@ -98,6 +98,9 @@ public class EntityZombieDoor extends EntityZombie {
          boolean shouldDropItem = this.danger_level > 3 || this.rand.nextBoolean();
          if (shouldDropItem) {
             this.dropItem(Items.voucherDestruction);
+            if(this.rand.nextInt(20) == 0){
+               this.dropItem(Items.itemEnhanceGemBox);
+            }
          }
          int day = this.getWorld().getDayOfOverworld();
          int diamond_count = Math.min((day + this.danger_level * 4) / 8, 12);

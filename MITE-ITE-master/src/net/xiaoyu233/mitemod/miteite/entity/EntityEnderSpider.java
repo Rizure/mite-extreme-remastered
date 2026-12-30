@@ -213,6 +213,9 @@ public class EntityEnderSpider extends EntitySpider {
             this.dropItemStack(new ItemStack(Items.dyePowder, 1, 4));
          }
          this.dropItem(Items.voucherPhase);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemEnhanceGemBox);
+         }
       }
    }
    public EntityDamageResult attackEntityAsMob(Entity target) {

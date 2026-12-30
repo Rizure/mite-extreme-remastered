@@ -67,6 +67,9 @@ public class EntityZombieLord extends EntityRevenant {
       super.dropFewItems(recently_hit_by_player, damage_source);
       if (recently_hit_by_player) {
          this.dropItem(Items.voucherOverlord);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemSkillGemBox_L1);
+         }
          int day = this.getWorld().getDayOfOverworld();
          int diamond_count = Math.min((day + 16) / 32, 3);
          for (int i1 = 0; i1 < diamond_count; i1++) {

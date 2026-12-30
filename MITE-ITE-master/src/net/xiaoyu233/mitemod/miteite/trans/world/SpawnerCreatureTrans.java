@@ -13,14 +13,20 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 @Mixin(SpawnerCreature.class)
 public class SpawnerCreatureTrans {
+   private static final double CLUSTER_DISTANCE_SQUARED = 10000.0D;
+
    @Shadow
    private final HashMap<ChunkCoordIntPair, Boolean> eligibleChunksForSpawning = new HashMap();
    @Shadow
    private final Random random = new Random();
+   private final List<EntityPlayer> hostileSpawnAnchors = new ArrayList<>();
 
    @Shadow
    public static boolean canCreatureTypeSpawnAtLocation(EnumCreatureType creature_type, World world, int x, int y, int z, boolean initial_spawn, double[] resulting_y_pos) {
@@ -45,69 +51,168 @@ public class SpawnerCreatureTrans {
    @Overwrite
    private void setEligibleChunksForSpawning(WorldServer world, boolean for_hostile_mobs) {
       this.eligibleChunksForSpawning.clear();
+      this.hostileSpawnAnchors.clear();
       boolean is_daytime = world.isDaytime();
       boolean is_full_moon = world.isFullMoon();
       boolean is_blood_moon = world.isBloodMoon(false);
-      boolean detected_player_nearby = false;
 
-      for(int i = 0; i < world.playerEntities.size(); ++i) {
-         EntityPlayer player = (EntityPlayer)world.playerEntities.get(i);
-         for(int j = 0; j < i; ++j) {
-            EntityPlayer player_nearby = (EntityPlayer)world.playerEntities.get(j);
-            double sq_dx = (player_nearby.posX - player.posX) * (player_nearby.posX - player.posX);
-            double sq_dz = (player_nearby.posZ - player.posZ) * (player_nearby.posZ - player.posZ);
-            if(sq_dx <= 10000.0D && sq_dz <= 10000.0D){
-               detected_player_nearby = true;
+      if (for_hostile_mobs) {
+         List<List<EntityPlayer>> clusters = this.buildPlayerClusters(world);
+         for (List<EntityPlayer> cluster : clusters) {
+            EntityPlayer anchor = this.pickRandomAnchor(cluster);
+            if (anchor == null) {
+               continue;
+            }
+            if (this.isHostileSpawnDensityTooHigh(world, anchor, is_daytime, is_full_moon, is_blood_moon)) {
+               continue;
+            }
+            this.hostileSpawnAnchors.add(anchor);
+            this.addEligibleChunks(anchor);
+         }
+      } else {
+         for (int i = 0; i < world.playerEntities.size(); ++i) {
+            EntityPlayer player = (EntityPlayer)world.playerEntities.get(i);
+            if (this.isValidSpawnPlayer(player)) {
+               this.addEligibleChunks(player);
             }
          }
-         if(detected_player_nearby){
-            detected_player_nearby = false;
-            continue;
-         }
-         if (!player.isGhost() && !player.isZevimrgvInTournament() && !player.isDead && !(player.getHealth() <= 0.0F)) {
-            if (for_hostile_mobs) {
-               int density_limit;
-               if (world.provider.dimensionId == 0) {
-                  density_limit = (int)(8.0F * (1.0F + (float)(64 - player.getFootBlockPosY()) / 16.0F));
-                  int minimum_density_limit = 8;
-                  if (!is_daytime) {
-                     if (is_blood_moon) {
-                        minimum_density_limit = minimum_density_limit * 4;
-                     } else if (is_full_moon) {
-                        minimum_density_limit = minimum_density_limit * 2;
-                     }
-                  }
+      }
+   }
 
-                  if (density_limit < minimum_density_limit) {
-                     density_limit = minimum_density_limit;
-                  }
-               } else {
-                  density_limit = 8;
-               }
+   /**
+    * 以玩家之间的坐标关系建立并查集：横纵坐标都在 100 格内的玩家属于同一簇。
+    */
+   private List<List<EntityPlayer>> buildPlayerClusters(WorldServer world) {
+      int playerCount = world.playerEntities.size();
+      int[] parent = new int[playerCount];
+      for (int i = 0; i < playerCount; ++i) {
+         parent[i] = i;
+      }
 
-               density_limit = (int)((float)density_limit + (float)density_limit * world.getStrongholdProximity(player.getBlockPosX(), player.getBlockPosZ()));
-               if (world.getEntitiesWithinAABB(IMonster.class, player.boundingBox.expand((double)32.0F, (double)8.0F, (double)32.0F)).size() > density_limit) {
-                  continue;
-               }
-            }
-
-            int chunk_x = player.getChunkPosX();
-            int chunk_z = player.getChunkPosZ();
-
-            for(int delta_chunk_x = -8; delta_chunk_x <= 8; ++delta_chunk_x) {
-               for(int delta_chunk_z = -8; delta_chunk_z <= 8; ++delta_chunk_z) {
-                  boolean is_at_edge = delta_chunk_x == -8 || delta_chunk_x == 8 || delta_chunk_z == -8 || delta_chunk_z == 8;
-                  ChunkCoordIntPair chunk_coord = new ChunkCoordIntPair(chunk_x + delta_chunk_x, chunk_z + delta_chunk_z);
-                  if (!is_at_edge) {
-                     this.eligibleChunksForSpawning.put(chunk_coord, false);
-                  } else if (!this.eligibleChunksForSpawning.containsKey(chunk_coord)) {
-                     this.eligibleChunksForSpawning.put(chunk_coord, true);
-                  }
+      for (int i = 0; i < playerCount; ++i) {
+         EntityPlayer playerA = (EntityPlayer)world.playerEntities.get(i);
+         for (int j = i + 1; j < playerCount; ++j) {
+            EntityPlayer playerB = (EntityPlayer)world.playerEntities.get(j);
+            double sq_dx = (playerA.posX - playerB.posX) * (playerA.posX - playerB.posX);
+            double sq_dz = (playerA.posZ - playerB.posZ) * (playerA.posZ - playerB.posZ);
+            if (sq_dx <= CLUSTER_DISTANCE_SQUARED && sq_dz <= CLUSTER_DISTANCE_SQUARED) {
+               int rootA = this.getClusterRoot(parent, i);
+               int rootB = this.getClusterRoot(parent, j);
+               if (rootA != rootB) {
+                  parent[rootB] = rootA;
                }
             }
          }
       }
 
+      Map<Integer, List<EntityPlayer>> grouped = new HashMap<>();
+      for (int i = 0; i < playerCount; ++i) {
+         int root = this.getClusterRoot(parent, i);
+         List<EntityPlayer> cluster = grouped.get(root);
+         if (cluster == null) {
+            cluster = new ArrayList<>();
+            grouped.put(root, cluster);
+         }
+         cluster.add((EntityPlayer)world.playerEntities.get(i));
+      }
+
+      List<List<EntityPlayer>> clusters = new ArrayList<>();
+      for (List<EntityPlayer> cluster : grouped.values()) {
+         clusters.add(cluster);
+      }
+      return clusters;
+   }
+
+   private int getClusterRoot(int[] parent, int index) {
+      while (parent[index] != index) {
+         parent[index] = parent[parent[index]];
+         index = parent[index];
+      }
+      return index;
+   }
+
+   private EntityPlayer pickRandomAnchor(List<EntityPlayer> cluster) {
+      List<EntityPlayer> candidates = new ArrayList<>();
+      for (EntityPlayer player : cluster) {
+         if (this.isValidSpawnPlayer(player)) {
+            candidates.add(player);
+         }
+      }
+      if (candidates.isEmpty()) {
+         return null;
+      }
+      return candidates.get(this.random.nextInt(candidates.size()));
+   }
+
+   private boolean isValidSpawnPlayer(EntityPlayer player) {
+      return !player.isGhost() && !player.isZevimrgvInTournament() && !player.isDead && !(player.getHealth() <= 0.0F);
+   }
+
+   private boolean isHostileSpawnDensityTooHigh(WorldServer world, EntityPlayer player, boolean is_daytime, boolean is_full_moon, boolean is_blood_moon) {
+      int density_limit;
+      if (world.provider.dimensionId == 0) {
+         density_limit = (int)(8.0F * (1.0F + (float)(64 - player.getFootBlockPosY()) / 16.0F));
+         int minimum_density_limit = 8;
+         if (!is_daytime) {
+            if (is_blood_moon) {
+               minimum_density_limit = minimum_density_limit * 4;
+            } else if (is_full_moon) {
+               minimum_density_limit = minimum_density_limit * 2;
+            }
+         }
+         if (density_limit < minimum_density_limit) {
+            density_limit = minimum_density_limit;
+         }
+      } else {
+         density_limit = 8;
+      }
+
+      density_limit = (int)((float)density_limit + (float)density_limit * world.getStrongholdProximity(player.getBlockPosX(), player.getBlockPosZ()));
+      return world.getEntitiesWithinAABB(IMonster.class, player.boundingBox.expand((double)32.0F, (double)8.0F, (double)32.0F)).size() > density_limit;
+   }
+
+   private void addEligibleChunks(EntityPlayer player) {
+      int chunk_x = player.getChunkPosX();
+      int chunk_z = player.getChunkPosZ();
+
+      for (int delta_chunk_x = -8; delta_chunk_x <= 8; ++delta_chunk_x) {
+         for (int delta_chunk_z = -8; delta_chunk_z <= 8; ++delta_chunk_z) {
+            boolean is_at_edge = delta_chunk_x == -8 || delta_chunk_x == 8 || delta_chunk_z == -8 || delta_chunk_z == 8;
+            ChunkCoordIntPair chunk_coord = new ChunkCoordIntPair(chunk_x + delta_chunk_x, chunk_z + delta_chunk_z);
+            if (!is_at_edge) {
+               this.eligibleChunksForSpawning.put(chunk_coord, false);
+            } else if (!this.eligibleChunksForSpawning.containsKey(chunk_coord)) {
+               this.eligibleChunksForSpawning.put(chunk_coord, true);
+            }
+         }
+      }
+   }
+
+   private EntityPlayer getClosestHostileSpawnAnchor(double x, double y, double z, double range, boolean alive_only) {
+      double closest_sq = -1.0D;
+      EntityPlayer closest = null;
+
+      for (EntityPlayer anchor : this.hostileSpawnAnchors) {
+         if (anchor.isGhost() || anchor.isZevimrgvInTournament()) {
+            continue;
+         }
+         if (alive_only && (anchor.isDead || anchor.getHealth() <= 0.0F)) {
+            continue;
+         }
+
+         double distance_sq = anchor.getDistanceSq(x, y, z);
+         if (range >= 0.0D && distance_sq >= range * range) {
+            continue;
+         }
+         if (closest_sq != -1.0D && distance_sq >= closest_sq) {
+            continue;
+         }
+
+         closest_sq = distance_sq;
+         closest = anchor;
+      }
+
+      return closest;
    }
 
    @Overwrite
@@ -205,7 +310,7 @@ public class SpawnerCreatureTrans {
                         y = chunk_pos.y;
                         z = chunk_pos.z;
                      } while (world.isOverworld() && y == 63 && world.rand.nextInt(4) > 0 && world.getBlock(x, y - 1, z) == Block.ice);
-                  } while (world.getClosestPlayer(x, y, z, 48.0D, true) == null && world.rand.nextInt(2) == 0);
+                  } while (this.getClosestHostileSpawnAnchor(x, y, z, 48.0D, true) == null && world.rand.nextInt(2) == 0);
 
                   if (deep_only) {
                      if (y < 60 && world.countMobs(true, false) < creature_limit) {
@@ -243,13 +348,13 @@ public class SpawnerCreatureTrans {
                         float pos_x = (float) x_with_random_offset + 0.5F;
                         float pos_z = (float) z_with_random_offset + 0.5F;
                         float pos_y = (float) resulting_y_pos[0];
-                        boolean can_spawn_close_to_player = (world.isOverworld() || world.isUnderworld()) && world.getClosestPlayer(pos_x, pos_y, pos_z, 24.0D, true) != null && world.getBlockLightValue(x_with_random_offset, MathHelper.floor_float(pos_y), z_with_random_offset) == 0 && world.getBlockLightValue(x_with_random_offset, MathHelper.floor_float(pos_y) + 1, z_with_random_offset) == 0;
+                        boolean can_spawn_close_to_player = (world.isOverworld() || world.isUnderworld()) && this.getClosestHostileSpawnAnchor(pos_x, pos_y, pos_z, 24.0D, true) != null && world.getBlockLightValue(x_with_random_offset, MathHelper.floor_float(pos_y), z_with_random_offset) == 0 && world.getBlockLightValue(x_with_random_offset, MathHelper.floor_float(pos_y) + 1, z_with_random_offset) == 0;
                         if (can_spawn_close_to_player) {
-                           if (world.getClosestPlayer(pos_x, pos_y, pos_z, 8.0D, false) != null) {
+                           if (this.getClosestHostileSpawnAnchor(pos_x, pos_y, pos_z, 8.0D, false) != null) {
                               ++var25;
                               continue;
                            }
-                        } else if (world.getClosestPlayer(pos_x, pos_y, pos_z, 24.0D, false) != null) {
+                        } else if (this.getClosestHostileSpawnAnchor(pos_x, pos_y, pos_z, 24.0D, false) != null) {
                            ++var25;
                            continue;
                         }
@@ -266,7 +371,7 @@ public class SpawnerCreatureTrans {
                               }
                            }
 
-                           if (suitable_creature_class != EntityGhast.class || world.getClosestPlayer(pos_x, pos_y, pos_z, 48.0D, false) == null) {
+                           if (suitable_creature_class != EntityGhast.class || this.getClosestHostileSpawnAnchor(pos_x, pos_y, pos_z, 48.0D, false) == null) {
                               EntityInsentient entity_living;
                               try {
                                  entity_living = this.getSubstituteClassToSpawn(world, y, suitable_creature_class).getConstructor(World.class).newInstance(world);

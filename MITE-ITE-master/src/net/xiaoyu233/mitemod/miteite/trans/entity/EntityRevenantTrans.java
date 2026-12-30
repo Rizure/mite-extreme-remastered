@@ -25,6 +25,9 @@ public class EntityRevenantTrans extends EntityZombie {
          int diamond_count = Math.min((day) / 32, 2);
          if (this.rand.nextInt(4) == 0) {
             this.dropItem(Items.voucherOverlord);
+            if(this.rand.nextInt(20) == 0){
+               this.dropItem(Items.itemEnhanceGemBox);
+            }
          }
          for (int i1 = 0; i1 < diamond_count; i1++) {
             this.dropItem(Item.emerald);

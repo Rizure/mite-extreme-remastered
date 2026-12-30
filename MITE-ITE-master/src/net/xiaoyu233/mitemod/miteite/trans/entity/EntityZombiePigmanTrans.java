@@ -62,6 +62,9 @@ public abstract class EntityZombiePigmanTrans extends EntityZombie implements IR
       } else {
          if (this.rand.nextBoolean()) {
             this.dropItem(Items.voucherCluster);
+            if(this.rand.nextInt(20) == 0){
+               this.dropItem(Items.itemEnhanceGemBox);
+            }
          }
       }
       if (this.rand.nextFloat() < (recently_hit_by_player ? 0.5F : 0.25F)) {

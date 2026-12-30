@@ -46,6 +46,9 @@ public class EntityExchanger extends EntitySkeleton {
       if (recently_hit_by_player) {
          int looting = damage_source.getLootingModifier();
          this.dropItem(Items.voucherPhase);
+         if(this.rand.nextInt(20) == 0){
+            this.dropItem(Items.itemEnhanceGemBox);
+         }
          int count = this.rand.nextInt(3 + looting);
          for (int i1 = 0; i1 < count; i1++) {
             if (this.rand.nextInt(3) == 0) {

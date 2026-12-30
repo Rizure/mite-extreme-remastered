@@ -53,6 +53,9 @@ public class EntityZombieExploder extends EntityZombie {
             }
             ((EntityPlayer) damage_source.getResponsibleEntity()).inventory.addItemStackToInventoryOrDropIt(new ItemStack(Items.zombieBrain, 1));
             ((EntityPlayer) damage_source.getResponsibleEntity()).inventory.addItemStackToInventoryOrDropIt(new ItemStack(Items.voucherDestruction, 1));
+            if(this.rand.nextInt(20) == 0){
+               ((EntityPlayer) damage_source.getResponsibleEntity()).inventory.addItemStackToInventoryOrDropIt(new ItemStack(Items.itemEnhanceGemBox, 1));
+            }
             int day = this.getWorld().getDayOfOverworld();
             int diamond_count = Math.min((day + 16) / 32, 2) + 1;
             for (int i1 = 0; i1 < diamond_count; i1++) {
